@@ -1,0 +1,81 @@
+{
+  "_module.esm-CVMHZhAv.js": {
+    "file": "assets/module.esm-CVMHZhAv.js",
+    "name": "module.esm"
+  },
+  "node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff": {
+    "file": "assets/bangers-latin-400-normal-BAEm-Pv0.woff",
+    "src": "node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2": {
+    "file": "assets/bangers-latin-400-normal-DeHY8Ncq.woff2",
+    "src": "node_modules/@fontsource/bangers/files/bangers-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff": {
+    "file": "assets/poppins-latin-400-normal-BOb3E3N0.woff",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2": {
+    "file": "assets/poppins-latin-400-normal-cpxAROuN.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff": {
+    "file": "assets/poppins-latin-500-normal-DGXqpDMm.woff",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2": {
+    "file": "assets/poppins-latin-500-normal-C8OXljZJ.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff": {
+    "file": "assets/poppins-latin-600-normal-BJdTmd5m.woff",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2": {
+    "file": "assets/poppins-latin-600-normal-zEkxB9Mr.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff": {
+    "file": "assets/poppins-latin-700-normal-BVuQR_eA.woff",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2": {
+    "file": "assets/poppins-latin-700-normal-Qrb0O0WB.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff": {
+    "file": "assets/poppins-latin-900-normal-By5LX1Cr.woff",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff"
+  },
+  "node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff2": {
+    "file": "assets/poppins-latin-900-normal-BmL1zqjw.woff2",
+    "src": "node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff2"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-dk2zOh4R.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/admin.js": {
+    "file": "assets/admin-BiEM_fiY.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-CVMHZhAv.js"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CqLdJNgp.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-CVMHZhAv.js"
+    ]
+  }
+}
