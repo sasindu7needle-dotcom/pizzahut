@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="mc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF5EC"/>
+      <stop offset="1" stop-color="#D6C2A2"/>
+    </linearGradient>
+    <linearGradient id="ms" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9DECB"/>
+      <stop offset=".5" stop-color="#FFFAF2"/>
+      <stop offset="1" stop-color="#DCCDB4"/>
+    </linearGradient>
+  </defs>
+  <path d="M45 64 C45 80 41 95 43 104 C45 110 75 110 77 104 C79 95 75 80 75 64Z" fill="url(#ms)" stroke="#9C8466" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12 62 C12 30 36 12 60 12 C84 12 108 30 108 62 C108 69 101 72 94 69 C80 64 40 64 26 69 C19 72 12 69 12 62Z" fill="url(#mc)" stroke="#9C8466" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M26 67 C44 61 76 61 94 67" fill="none" stroke="#B49B7A" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#C7B08E" opacity=".7">
+    <ellipse cx="44" cy="34" rx="4" ry="2.5"/>
+    <ellipse cx="74" cy="28" rx="3.5" ry="2"/>
+    <ellipse cx="86" cy="46" rx="3" ry="2"/>
+  </g>
+  <ellipse cx="40" cy="26" rx="14" ry="5" fill="#fff" opacity=".7" transform="rotate(-24 40 26)"/>
+</svg>

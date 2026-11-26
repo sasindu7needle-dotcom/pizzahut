@@ -1,0 +1,938 @@
+/* Self-hosted fonts (SIL OFL) bundled by Vite: no Google Fonts request, so
+   text renders sooner and the kiosk still looks right if the internet drops.
+   Official Pizza Hut font files, if supplied, are set in config/brand.php. */
+@import '@fontsource/bangers/latin-400.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/poppins/latin-900.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        overscroll-behavior: none;
+    }
+
+    /* Kiosk: no text selection / callouts on the game surfaces. */
+    .kiosk-surface {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: manipulation;
+    }
+
+    :focus-visible {
+        outline: 3px solid rgb(var(--brand-gold));
+        outline-offset: 3px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Components                                                         */
+/* ------------------------------------------------------------------ */
+@layer components {
+    /* Warm, dark arcade background with bokeh lights. */
+    .ph-backdrop {
+        background:
+            radial-gradient(ellipse 80% 60% at 50% 110%, rgb(var(--brand-red) / .35), transparent 70%),
+            radial-gradient(ellipse 60% 50% at 15% 0%, rgb(var(--brand-gold) / .12), transparent 70%),
+            radial-gradient(ellipse 60% 50% at 85% 10%, rgb(var(--brand-red-dark) / .30), transparent 70%),
+            linear-gradient(180deg, #160a0a 0%, rgb(var(--brand-black)) 55%, #1d0b0b 100%);
+    }
+
+    /* Soft light drawn with a gradient (colour = text-* utility). No
+       filter: blur, which re-rasterises every frame on low-end GPUs. */
+    .ph-bokeh {
+        @apply absolute rounded-full pointer-events-none animate-bokeh-drift;
+        background: radial-gradient(circle, currentColor 0%, currentColor 25%, transparent 70%);
+        will-change: transform, opacity;
+    }
+
+    /* Primary call-to-action (min 64px touch target). */
+    .btn-brand {
+        @apply relative inline-flex items-center justify-center gap-3 min-h-touch px-10
+               rounded-2xl bg-brand-red text-brand-white font-display text-3xl tracking-wider
+               uppercase shadow-glow select-none transition-transform duration-150
+               hover:scale-[1.04] active:scale-95 focus-visible:scale-[1.04];
+        background-image: linear-gradient(180deg, rgb(255 255 255 / .18), transparent 55%);
+        text-shadow: 0 2px 0 rgb(0 0 0 / .35);
+    }
+
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 min-h-touch px-6 rounded-2xl
+               border-2 border-brand-white/25 bg-brand-white/5 text-brand-white font-semibold
+               transition-transform duration-150 hover:scale-[1.03] active:scale-95;
+    }
+
+    /* Glassmorphism side panels. */
+    /* Phones / tablets: a solid tinted panel. backdrop-filter over the
+       animated backdrop re-blurs every frame and costs mid-range Android
+       its 60 FPS, so the frosted glass is reserved for the kiosk. */
+    .glass-panel {
+        @apply rounded-3xl border border-brand-white/10 bg-[#241414]/90 shadow-glass;
+    }
+
+    @media (min-width: 1024px) {
+        .glass-panel {
+            @apply bg-brand-white/[.06];
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+        }
+    }
+
+    /* Red diagonal "brush stroke" banner title. */
+    .brush-banner {
+        @apply relative inline-block px-6 py-2 font-display uppercase tracking-wider text-brand-white;
+        background: linear-gradient(100deg, transparent 0 2%, rgb(var(--brand-red)) 4% 94%, transparent 97%);
+        clip-path: polygon(2% 12%, 98% 0, 100% 78%, 96% 100%, 4% 92%, 0 30%);
+    }
+
+    /* Big brush-stroke badge (TIME, SCORE). */
+    .brush-badge {
+        @apply relative grid place-items-center text-brand-white font-display leading-none;
+        background: rgb(var(--brand-red));
+        clip-path: polygon(6% 18%, 22% 4%, 52% 10%, 84% 0, 100% 22%, 94% 50%, 100% 82%,
+                           78% 100%, 46% 92%, 16% 100%, 0 76%, 5% 48%);
+    }
+
+    .text-stroke {
+        -webkit-text-stroke: 2px rgb(var(--brand-black));
+        paint-order: stroke fill;
+    }
+
+    /* Brand logo placeholder (until official files are supplied). */
+    .brand-placeholder {
+        @apply grid place-items-center rounded-md border-2 border-dashed text-center font-bold
+               uppercase leading-tight tracking-wide;
+        font-size: clamp(9px, 0.9vw, 13px);
+    }
+
+    /* Ripple used by the [data-ripple] helper in app.js */
+    .ripple {
+        @apply absolute rounded-full pointer-events-none bg-white/40;
+        transform: scale(0);
+        animation: ripple .6s ease-out forwards;
+    }
+}
+
+@keyframes ripple {
+    to { transform: scale(4); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Landing hero: orbiting toppings                                    */
+/* ------------------------------------------------------------------ */
+.hero-stage {
+    container-type: inline-size;
+}
+
+.orbit-item {
+    position: absolute;
+    inset: 0;
+    animation: orbit-spin var(--dur, 22s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform;
+}
+
+/* Static offset from the centre (container units are fine here: not animated). */
+.orbit-arm {
+    --s: 15cqw;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--s);
+    height: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    transform: translateX(46cqw);
+}
+
+/* Cancels the spin so the topping stays upright. */
+.orbit-counter {
+    width: 100%;
+    height: 100%;
+    animation: orbit-spin var(--dur, 22s) linear infinite reverse;
+    animation-delay: var(--delay, 0s);
+    will-change: transform;
+}
+
+/* Shadow painted once as a gradient (a drop-shadow filter on 8 moving
+   images is re-applied every frame on low-end GPUs). */
+.orbit-arm::after {
+    content: '';
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -14%;
+    height: 18%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / .45), transparent);
+    z-index: -1;
+}
+
+.orbit-counter img {
+    width: 100%;
+    height: 100%;
+    animation: bob 2.6s ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes orbit-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes bob {
+    from { transform: translateY(-6%) rotate(-12deg); }
+    to   { transform: translateY(6%) rotate(12deg); }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tilt cards (choose pizza)                                          */
+/* ------------------------------------------------------------------ */
+[data-tilt-inner] {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.tilt-glare {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 0%), rgb(255 255 255 / .22), transparent 55%);
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ------------------------------------------------------------------ */
+/*  Kiosk form fields                                                  */
+/* ------------------------------------------------------------------ */
+.ph-field {
+    @apply block w-full min-h-touch rounded-2xl border-2 border-brand-white/15 bg-brand-black/60 px-5
+           text-xl text-brand-white placeholder-brand-white/35 shadow-inner transition
+           focus:border-brand-gold focus:ring-4 focus:ring-brand-gold/25;
+}
+
+.ph-field.is-invalid {
+    @apply border-brand-red ring-4 ring-brand-red/25;
+}
+
+.ph-label {
+    @apply mb-2 block text-sm font-semibold uppercase tracking-widest text-brand-white/70;
+}
+
+.ph-error {
+    @apply mt-2 flex items-center gap-2 text-sm font-semibold text-[#ff8a8a];
+}
+
+/* ------------------------------------------------------------------ */
+/*  Page transition overlay / loader                                  */
+/* ------------------------------------------------------------------ */
+#ph-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    display: none;
+}
+
+/* Only cover the page when JS is running (it will reveal it). Fail-safe:
+   if JS errors or never animates, the overlay still fades out after 4s so
+   a kiosk can never get stuck on a red screen. */
+html.js #ph-transition {
+    display: block;
+    animation: ph-failsafe .4s ease 4s forwards;
+}
+
+@keyframes ph-failsafe {
+    to { opacity: 0; visibility: hidden; }
+}
+
+#ph-transition .ph-wipe {
+    position: absolute;
+    inset: -10% -25%;
+    background:
+        radial-gradient(circle at 50% 50%, rgb(var(--brand-red)) 0 40%, rgb(var(--brand-red-dark)) 100%);
+    transform: skewX(-12deg);
+}
+
+#ph-transition .ph-wipe-edge {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 6vw;
+    background: rgb(var(--brand-black));
+    transform: skewX(-12deg);
+}
+
+.ph-spinner {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 6px solid rgb(255 255 255 / .25);
+    border-top-color: rgb(var(--brand-gold));
+    animation: spin-slow 0.9s linear infinite;
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------------ */
+/*  Reduced motion                                                     */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Game screen                                                        */
+/* ------------------------------------------------------------------ */
+/* Freeze the decorative backdrop during a round: every frame goes to the game. */
+body:has([data-game]) .ph-bokeh { animation-play-state: paused; }
+
+.game-stage {
+    touch-action: none;
+    contain: layout paint;
+}
+
+.game-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    touch-action: none;
+    cursor: pointer;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+/* Invisible, larger hit area than the art (insets resolve against the item). */
+.game-item::after {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+}
+
+.game-item img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* No CSS filters while falling: drop-shadow on many moving sprites is
+       expensive on mid-range devices. The SVG art carries its own shadow. */
+}
+
+/* motion-blur streak above the falling item */
+.game-item-trail {
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 55%;
+    height: calc(140% * var(--trail, .5));
+    border-radius: 999px;
+    background: linear-gradient(to top, rgb(255 255 255 / .22), transparent);
+    pointer-events: none;
+}
+
+.game-item.is-hit .game-item-trail,
+.game-item.is-wrong .game-item-trail,
+.game-item.is-grabbed .game-item-trail { display: none; }
+
+.game-item.is-hit img {
+    filter: drop-shadow(0 0 10px #5BE36B) drop-shadow(0 0 22px #5BE36B);
+}
+
+.game-item.is-wrong img {
+    filter: drop-shadow(0 0 10px #ff3b3b) drop-shadow(0 0 22px #ff3b3b) saturate(.6);
+}
+
+.game-item.is-grabbed img {
+    filter: drop-shadow(0 18px 18px rgb(0 0 0 / .55)) drop-shadow(0 0 14px rgb(var(--brand-gold)));
+}
+
+.pizza-topping {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / .45));
+}
+
+.float-text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    font-family: var(--font-display), Bangers, sans-serif;
+    font-size: clamp(2rem, 4.5vh, 3.5rem);
+    line-height: 1;
+    letter-spacing: .04em;
+    -webkit-text-stroke: 3px rgb(var(--brand-black));
+    paint-order: stroke fill;
+}
+
+.float-text.is-good  { color: #5BE36B; }
+.float-text.is-bad   { color: #FF4D4D; }
+.float-text.is-combo { color: rgb(var(--brand-gold)); font-size: clamp(2.6rem, 7vh, 5.5rem); }
+
+.game-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.game-flash.is-bad  { background: radial-gradient(ellipse at center, transparent 35%, rgb(255 30 30 / .85)); }
+.game-flash.is-good { background: radial-gradient(ellipse at center, transparent 35%, rgb(91 227 107 / .7)); }
+
+/* TIME badge: normal -> orange (<=20s) -> flashing red (<=10s) */
+.time-badge { flex-direction: column; transition: background-color .3s; }
+.time-badge.is-warn { background: #F28C1B; }
+.time-badge.is-danger { animation: time-danger .5s steps(1) infinite; }
+
+@keyframes time-danger {
+    0%   { background: rgb(var(--brand-red)); }
+    50%  { background: #7a0010; }
+}
+
+/* combo meter */
+.combo-meter [data-hud="streak"] > span {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid rgb(255 255 255 / .35);
+    transition: background-color .2s, transform .2s;
+}
+
+.combo-meter [data-hud="streak"] > span.is-on {
+    background: rgb(var(--brand-gold));
+    border-color: rgb(var(--brand-gold));
+    transform: scale(1.15);
+}
+
+.combo-meter .combo-active { display: none; }
+.combo-meter.is-active [data-hud="streak"] { display: none; }
+.combo-meter.is-active .combo-active { display: block; }
+.combo-meter.is-active { box-shadow: 0 0 24px rgb(var(--brand-gold) / .6); }
+
+/* recipe counters */
+.recipe-card {
+    @apply relative flex flex-col items-center gap-1 rounded-2xl border-2 border-brand-white/10 bg-brand-black/40 p-3 text-center transition-colors;
+}
+
+.recipe-card.is-done {
+    @apply border-[#5BE36B] bg-[#5BE36B]/15;
+}
+
+.recipe-check {
+    @apply absolute -right-2 -top-2 hidden h-8 w-8 place-items-center rounded-full bg-[#5BE36B] text-lg font-black text-brand-black;
+}
+
+.recipe-card.is-done .recipe-check { display: grid; }
+
+.recipe-chip {
+    @apply flex items-center gap-1 rounded-full border-2 border-brand-white/10 bg-brand-black/70 py-0.5 pl-0.5 pr-2;
+}
+
+.recipe-chip.is-done { @apply border-[#5BE36B] bg-[#5BE36B]/25; }
+
+/* Pulsing CTA ring (replaces a box-shadow animation that repainted
+   every frame): a pseudo-element ring that scales out and fades. */
+.pulse-ring { isolation: isolate; }
+.pulse-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 0 0 6px rgb(var(--brand-red) / .7);
+    animation: pulse-ring 1.8s ease-out infinite;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+
+@keyframes pulse-ring {
+    from { transform: scale(1); opacity: 1; }
+    to   { transform: scale(1.18, 1.45); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Order receipt                                                      */
+/* ------------------------------------------------------------------ */
+.receipt-wrap {
+    /* drop-shadow follows the zig-zag mask, box-shadow would not */
+    filter: drop-shadow(0 24px 36px rgb(0 0 0 / .55));
+}
+
+.receipt-paper {
+    --zig: 12px;
+    @apply relative flex flex-col gap-1.5 px-7 pb-8 pt-7 font-receipt text-[15px] leading-snug text-[#1d1b18];
+    background:
+        repeating-linear-gradient(0deg, transparent 0 27px, rgb(0 0 0 / .025) 27px 28px),
+        linear-gradient(180deg, #FFFDF6, #F6F0E1);
+    -webkit-mask:
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zig)) 51% repeat-x,
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zig)) 51% repeat-x;
+    mask:
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(2 * var(--zig)) 51% repeat-x,
+        conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--zig)) 51% repeat-x;
+}
+
+.receipt-rule {
+    @apply my-1 border-0 border-t-2 border-dashed border-black/30;
+}
+
+.receipt-meta {
+    @apply grid grid-cols-[auto_1fr] gap-x-4 text-sm;
+}
+.receipt-meta dt { @apply uppercase text-black/55; }
+.receipt-meta dd { @apply min-w-0 text-right; }
+
+.receipt-heading {
+    @apply mt-1 text-xs font-bold uppercase tracking-[.25em] text-black/55;
+}
+
+.receipt-row {
+    @apply flex items-center gap-2;
+}
+
+.receipt-dots {
+    @apply min-w-[1rem] flex-1 self-end border-b-2 border-dotted border-black/25;
+    margin-bottom: .35em;
+}
+
+.receipt-stats {
+    @apply grid grid-cols-2 gap-x-4 gap-y-0.5 text-sm;
+}
+.receipt-stats > div { @apply flex justify-between gap-2; }
+.receipt-stats dt { @apply text-black/55; }
+.receipt-stats dd { @apply font-bold tabular-nums; }
+
+.receipt-total {
+    @apply mt-1 flex items-baseline justify-between border-y-4 border-double border-black/70 py-1 font-display text-3xl tracking-wider text-brand-red;
+}
+.receipt-total span:last-child { @apply text-5xl; }
+
+/* the big glowing bake button */
+.btn-bake {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 55%),
+                      linear-gradient(90deg, rgb(var(--brand-red)), #FF5A1F);
+    isolation: isolate;
+}
+
+/* Glow drawn once on a pseudo-element; only its opacity animates (composited). */
+.btn-bake::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: 0 0 40px rgb(255 140 40 / .85), 0 0 110px rgb(255 90 31 / .5);
+    animation: bake-glow 1.6s ease-in-out infinite alternate;
+    will-change: opacity;
+}
+
+@keyframes bake-glow {
+    from { opacity: .45; }
+    to   { opacity: 1; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Oven cinematic                                                     */
+/*  Stage = 1000×1100 units. Positions below are units / 1000 (x) and  */
+/*  units / 1100 (y), matching the SVG viewBox in pages/bake.blade.php */
+/* ------------------------------------------------------------------ */
+.oven-scene {
+    min-height: 420px;
+}
+
+/* the stage sizes itself from this box (cq units); it is absolutely
+   positioned so its height is definite — a flex item's is not */
+.oven-camera {
+    container-type: size;
+}
+
+.oven-kitchen {
+    background:
+        radial-gradient(ellipse 60% 55% at 50% 52%, rgb(255 120 40 / .16), transparent 70%),
+        repeating-linear-gradient(0deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 64px),
+        repeating-linear-gradient(90deg, rgb(255 255 255 / .025) 0 2px, transparent 2px 64px),
+        radial-gradient(ellipse at 50% 45%, #2e150a 0%, #160b06 50%, #090504 100%);
+}
+
+.oven-heat {
+    will-change: opacity;
+    background: radial-gradient(ellipse 45% 40% at 50% 52%, rgb(255 110 30 / .55), transparent 70%);
+}
+
+.oven-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(100cqw, 100cqh * 10 / 11);
+    aspect-ratio: 10 / 11;
+    transform: translate(-50%, -50%);
+}
+
+.oven-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.oven-fx {
+    position: absolute;
+    overflow: visible;
+    will-change: transform;   /* own compositor layer: flicker repaints stay small */
+}
+
+.oven-counter {
+    position: absolute;
+    left: -100cqw;
+    right: -100cqw;
+    top: 79%;
+    bottom: -40%;
+    background:
+        linear-gradient(180deg, #7a4a26 0, #5b3519 3%, #3d230f 40%, #1b0f07 100%);
+    box-shadow: inset 0 6px 0 rgb(255 200 140 / .15);
+}
+
+.oven-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: oven-flame .45s ease-in-out infinite alternate;
+}
+
+@keyframes oven-flame {
+    0%   { transform: scale(1.05, .84) skewX(-3deg); opacity: .85; }
+    100% { transform: scale(.92, 1.14) skewX(4deg); opacity: 1; }
+}
+
+/* peel + pizza (stage centre 500,880 — 42% of the stage wide) */
+.oven-peel {
+    position: absolute;
+    left: 50%;
+    top: 80%;
+    width: 42%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+}
+
+.oven-peel-board {
+    position: absolute;
+    inset: -7%;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 40% 35%, #c08a52, #8a5a2e 62%, #5e3a1a);
+    box-shadow: 0 24px 40px rgb(0 0 0 / .55), inset 0 0 0 4px rgb(0 0 0 / .12);
+}
+
+.oven-peel-handle {
+    position: absolute;
+    left: 43%;
+    width: 14%;
+    top: 88%;
+    height: 85%;
+    border-radius: 0 0 1rem 1rem;
+    background: linear-gradient(90deg, #6e4421, #b07a44 45%, #7a4b24);
+    box-shadow: 0 12px 24px rgb(0 0 0 / .5);
+}
+
+/* brand-red band on the peel handle */
+.oven-peel-handle::after {
+    content: '';
+    position: absolute;
+    inset: 38% -6% auto;
+    height: 9%;
+    border-radius: .35rem;
+    background: rgb(var(--brand-red));
+}
+
+.oven-steam {
+    position: absolute;
+    left: 15%;
+    width: 70%;
+    bottom: 62%;
+    height: 56%;
+    opacity: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.oven-steam path {
+    fill: none;
+    stroke: rgb(255 255 255 / .55);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-dasharray: 60 220;
+    animation: oven-steam 2.6s linear infinite;
+}
+
+@keyframes oven-steam {
+    0%   { stroke-dashoffset: 0;    opacity: 0; transform: translateY(10px); }
+    20%  { opacity: 1; }
+    100% { stroke-dashoffset: -280; opacity: 0; transform: translateY(-20px); }
+}
+
+.oven-plaque {
+    position: absolute;
+    left: 38%;
+    top: 26.55%;
+    width: 24%;
+    height: 8.73%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+/* mouth: x 300–700, y 430–690, elliptical arch top */
+.oven-door {
+    position: absolute;
+    left: 29.5%;
+    top: 38.6%;
+    width: 41%;
+    height: 24.5%;
+    border-radius: 50% 50% 0 0 / 50% 50% 0 0;
+    background:
+        repeating-linear-gradient(90deg, rgb(255 255 255 / .04) 0 3px, transparent 3px 40px),
+        linear-gradient(180deg, #4b4b52, #26262b 60%, #18181c);
+    box-shadow: inset 0 0 0 6px #121214, inset 0 0 0 9px #5d5d66;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    opacity: 0;
+}
+
+.oven-door-window {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 36%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 6px solid #5d5d66;
+    background:
+        repeating-linear-gradient(90deg, #1a1a1d 0 4px, transparent 4px 18px),
+        radial-gradient(circle at 50% 70%, #fff1a8, #ffa21f 40%, #c8380e 75%, #4a1004);
+    animation: oven-door-glow .35s ease-in-out infinite alternate;
+}
+
+@keyframes oven-door-glow {
+    from { opacity: .75; }
+    to   { opacity: 1; }
+}
+
+.oven-door-handle {
+    position: absolute;
+    right: 9%;
+    top: 55%;
+    width: 7%;
+    height: 22%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #8a8a92, #e2e2e8 50%, #77777f);
+}
+
+.oven-dim {
+    position: absolute;
+    inset: -100cqh -100cqw;
+    background: rgb(var(--brand-black) / .62);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.oven-smoke {
+    position: absolute;
+    left: 50%;
+    top: 2.5%;
+    width: 0;
+    height: 0;
+}
+
+.oven-smoke span {
+    position: absolute;
+    left: -50px;
+    top: -50px;
+    width: 100px;
+    height: 100px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(190 180 170 / .35), transparent 68%);
+    animation: oven-smoke 3.9s ease-out infinite;
+}
+
+@keyframes oven-smoke {
+    0%   { transform: translate(0, 0) scale(.4); opacity: 0; }
+    15%  { opacity: 1; }
+    100% { transform: translate(40px, -160px) scale(2.2); opacity: 0; }
+}
+
+.oven-panel {
+    @apply absolute bottom-3 left-1/2 z-30 flex w-[min(92vw,26rem)] -translate-x-1/2 items-center gap-4 rounded-3xl px-5 py-3 opacity-0;
+}
+
+@media (min-width: 1024px) {
+    .oven-panel {
+        @apply bottom-auto left-auto right-[4%] top-1/2 w-[22rem] -translate-y-1/2 translate-x-0 flex-col p-8 text-center;
+    }
+}
+
+.oven-ding {
+    @apply pointer-events-none absolute left-1/2 top-[30%] z-40 -translate-x-1/2 font-display text-7xl tracking-widest text-brand-gold opacity-0 lg:text-9xl;
+    text-shadow: 0 6px 0 rgb(var(--brand-red)), 0 0 40px rgb(255 180 40 / .8);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Result & leaderboard                                               */
+/* ------------------------------------------------------------------ */
+.star path {
+    fill: rgb(255 255 255 / .14);
+    stroke: rgb(255 255 255 / .35);
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+.star.is-on path {
+    fill: rgb(var(--brand-gold));
+    stroke: #fff3c4;
+}
+.star.is-on { filter: drop-shadow(0 0 8px rgb(var(--brand-gold) / .7)); overflow: visible; }
+
+.rank-pill {
+    @apply inline-flex items-center gap-3 rounded-full border-2 border-brand-gold/50 bg-brand-black/60 px-6 py-1 text-lg font-semibold;
+}
+
+.stat-chip {
+    @apply flex items-baseline gap-2 rounded-full border border-brand-white/15 bg-brand-white/5 px-4 py-1.5;
+}
+.stat-chip dt { @apply text-xs uppercase tracking-wider text-brand-white/60; }
+.stat-chip dd { @apply font-display text-2xl tracking-wide; }
+
+.board-row {
+    @apply flex items-center gap-3 rounded-xl border border-transparent bg-brand-white/[.04] px-3 py-1.5 transition-colors duration-500;
+}
+.board-row.is-me {
+    @apply border-brand-gold/70 bg-brand-gold/15;
+    box-shadow: 0 0 24px rgb(var(--brand-gold) / .25);
+}
+.board-row.is-new {
+    @apply border-[#5BE36B]/70 bg-[#5BE36B]/20;
+}
+
+.board-pos {
+    @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-white/10 font-display text-xl;
+}
+.board-pos.pos-1 { @apply bg-brand-gold text-brand-black; }
+.board-pos.pos-2 { background: #C9CED6; color: #111; }
+.board-pos.pos-3 { background: #CD8A4E; color: #111; }
+
+.voucher-card {
+    @apply relative flex flex-col items-center gap-1 rounded-3xl bg-brand-gold px-6 py-4 text-center text-brand-black;
+    background-image: radial-gradient(circle at 0 50%, rgb(var(--brand-black)) 0 14px, transparent 15px),
+                      radial-gradient(circle at 100% 50%, rgb(var(--brand-black)) 0 14px, transparent 15px);
+    box-shadow: inset 0 0 0 3px rgb(0 0 0 / .15), 0 0 40px rgb(var(--brand-gold) / .35);
+}
+
+.qr-box {
+    @apply h-28 w-28 shrink-0 overflow-hidden rounded-xl bg-white p-1.5;
+}
+.qr-box svg { width: 100%; height: 100%; display: block; }
+
+.lb-tab {
+    @apply min-h-[48px] rounded-xl px-5 font-display text-xl tracking-wider text-brand-white/70 transition;
+}
+.lb-tab.is-active { @apply bg-brand-red text-brand-white shadow-glow; }
+
+.podium {
+    @apply flex min-w-0 flex-col justify-end rounded-t-3xl border-x border-t border-brand-white/10 bg-gradient-to-b from-brand-white/10 to-transparent px-2 pb-3 pt-4;
+}
+.podium-1 { @apply min-h-[11rem] border-brand-gold/50 from-brand-gold/25; }
+.podium-2 { @apply min-h-[8.5rem]; }
+.podium-3 { @apply min-h-[7rem]; }
+.podium-medal {
+    @apply grid h-10 w-10 place-items-center rounded-full bg-brand-white/15 font-display text-2xl;
+}
+.podium-1 .podium-medal { @apply h-12 w-12 bg-brand-gold text-3xl text-brand-black; }
+.podium-2 .podium-medal { background: #C9CED6; color: #111; }
+.podium-3 .podium-medal { background: #CD8A4E; color: #111; }
+
+.is-big-screen .podium-1 { @apply min-h-[15rem]; }
+
+/* ------------------------------------------------------------------ */
+/*  Admin panel (dark)                                                 */
+/* ------------------------------------------------------------------ */
+.admin-body { @apply bg-zinc-950 text-zinc-200; }
+
+.admin-sidebar {
+    @apply fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-white/10 bg-zinc-900 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0;
+}
+.admin-sidebar.is-open { @apply translate-x-0; }
+
+.admin-nav {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-white/5 hover:text-white;
+}
+.admin-nav.is-active { @apply bg-brand-red/15 text-white; box-shadow: inset 3px 0 0 rgb(var(--brand-red)); }
+
+.admin-card { @apply rounded-2xl border border-white/10 bg-zinc-900 p-5; }
+.admin-card-title { @apply mb-4 text-base font-semibold text-white; }
+
+.admin-stat { @apply rounded-2xl border border-white/10 bg-zinc-900 p-5; }
+.admin-stat dt { @apply text-sm text-zinc-400; }
+.admin-stat dd { @apply mt-1 text-3xl font-semibold tabular-nums text-white; }
+.admin-stat .sub { @apply mt-1 text-xs text-zinc-500; }
+
+.admin-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-red px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold disabled:opacity-50;
+}
+.admin-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold;
+}
+.admin-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-red-500/40 px-3 py-1.5 text-sm font-semibold text-red-300 transition hover:bg-red-500/10;
+}
+.admin-btn-sm { @apply px-3 py-1.5 text-xs; }
+
+.admin-label { @apply mb-1 block text-sm font-medium text-zinc-300; }
+.admin-help { @apply mt-1 text-xs text-zinc-500; }
+.admin-input {
+    @apply block w-full rounded-lg border-white/15 bg-zinc-950 text-sm text-white placeholder-zinc-500 focus:border-brand-red focus:ring-brand-red;
+}
+.admin-input.is-invalid { @apply border-red-500; }
+.admin-check { @apply h-5 w-5 rounded border-white/20 bg-zinc-950 text-brand-red focus:ring-brand-red; }
+
+.admin-table { @apply w-full text-left text-sm; }
+.admin-table th { @apply whitespace-nowrap border-b border-white/10 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-400; }
+.admin-table td { @apply border-b border-white/5 px-3 py-2 align-middle; }
+.admin-table tbody tr:hover { @apply bg-white/[.03]; }
+
+.admin-badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; }
+.admin-badge.is-green { @apply bg-emerald-500/15 text-emerald-300; }
+.admin-badge.is-red { @apply bg-red-500/15 text-red-300; }
+.admin-badge.is-gold { @apply bg-amber-400/15 text-amber-300; }
+.admin-badge.is-gray { @apply bg-white/10 text-zinc-300; }
+
+.admin-alert { @apply rounded-xl border px-4 py-3; }
+.admin-alert.is-success { @apply border-emerald-500/40 bg-emerald-500/10 text-emerald-200; }
+.admin-alert.is-error { @apply border-red-500/40 bg-red-500/10 text-red-200; }
+
+/* Breeze profile forms keep their light cards inside the dark shell */
+.admin-breeze .bg-white { @apply rounded-2xl; }
+
+/* pagination (Laravel tailwind view) on dark */
+.admin-body nav[role="navigation"] span[aria-current="page"] > span { @apply bg-brand-red text-white border-brand-red; }

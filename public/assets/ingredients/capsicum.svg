@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path id="ring" d="M60 18 C74 18 80 27 89 30 C101 35 105 47 102 58 C99 70 106 81 98 92 C90 103 76 98 66 102 C55 106 43 104 33 96 C23 88 17 77 20 64 C23 52 15 40 25 30 C35 20 47 18 60 18Z" stroke="#16601A" stroke-width="19"/>
+    <path d="M60 18 C74 18 80 27 89 30 C101 35 105 47 102 58 C99 70 106 81 98 92 C90 103 76 98 66 102 C55 106 43 104 33 96 C23 88 17 77 20 64 C23 52 15 40 25 30 C35 20 47 18 60 18Z" stroke="#33A331" stroke-width="13"/>
+    <path d="M60 18 C74 18 80 27 89 30 C101 35 105 47 102 58 C99 70 106 81 98 92 C90 103 76 98 66 102 C55 106 43 104 33 96 C23 88 17 77 20 64 C23 52 15 40 25 30 C35 20 47 18 60 18Z" stroke="#E3F7D6" stroke-width="3" opacity=".75" transform="translate(60 60) scale(.9) translate(-60 -60)"/>
+    <path d="M34 30 C40 24 48 21 56 21" stroke="#fff" stroke-width="4" opacity=".55"/>
+  </g>
+</svg>
