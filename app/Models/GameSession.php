@@ -155,4 +155,16 @@ class GameSession extends Model
             && $this->isCompleted()
             && (int) $this->score >= (int) setting('win_threshold');
     }
+
+    /**
+     * Below the cut-off while the winner feature is on. These players skip
+     * receipt -> bake -> result and end on the short "game over" screen.
+     * With the feature off everyone keeps the full flow.
+     */
+    public function endsWithoutWin(): bool
+    {
+        return (bool) setting('win_enabled')
+            && $this->isCompleted()
+            && ! $this->isWinner();
+    }
 }

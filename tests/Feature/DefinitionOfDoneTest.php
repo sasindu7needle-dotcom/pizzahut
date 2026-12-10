@@ -19,6 +19,9 @@ class DefinitionOfDoneTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+        // These tests cover the full receipt -> bake -> result flow; the
+        // below-cut-off "game over" path is covered in WinnerTest.
+        app(\App\Services\SettingsService::class)->set('win_enabled', false);
     }
 
     /** register → choose → prepare → play → finish → receipt → bake → result → leaderboard */

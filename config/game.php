@@ -63,6 +63,7 @@ return [
         'logo_path' => ['', 'file', 'brand', 'Pizza Hut logo override'],
         'logo_white_path' => ['', 'file', 'brand', 'Pizza Hut white logo override'],
         'key_visual_path' => ['', 'file', 'brand', 'Campaign key visual override'],
+        'game_base_path' => ['', 'file', 'brand', 'Game pizza base (empty pizza photo)'],
         'order_now_url' => ['', 'string', 'brand', 'Official "Order now" URL'],
         'footer_text' => ['© Pizza Hut. All rights reserved.', 'string', 'brand', 'Footer text'],
         'terms_url' => ['#', 'string', 'brand', 'Terms & conditions URL'],

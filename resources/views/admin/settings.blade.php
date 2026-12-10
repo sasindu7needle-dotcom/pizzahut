@@ -3,8 +3,9 @@
         'logo_path' => 'Official Pizza Hut logo (SVG preferred, or PNG/WebP). Overrides public/assets/brand/pizzahut-logo.svg.',
         'logo_white_path' => 'White/reversed logo for dark & red backgrounds — used in the header, oven plaque and loading screen.',
         'key_visual_path' => 'Campaign key visual (JPG/PNG/WebP/SVG), also used as the share image.',
+        'game_base_path' => 'Real empty pizza (crust + sauce, no toppings) shown under the falling toppings. Top-down, square, transparent PNG/WebP works best. Not set: a realistic drawn base is used.',
     ];
-    $fileAsset = ['logo_path' => 'logo', 'logo_white_path' => 'logo_white', 'key_visual_path' => 'key_visual'];
+    $fileAsset = ['logo_path' => 'logo', 'logo_white_path' => 'logo_white', 'key_visual_path' => 'key_visual', 'game_base_path' => 'game_base'];
 @endphp
 
 <x-admin.layout title="Settings">
@@ -38,10 +39,10 @@
                                     @if ($current)
                                         <img src="{{ $current }}" alt="{{ $f['label'] }}" class="max-h-20 max-w-[90%] object-contain">
                                     @else
-                                        <span class="text-center text-xs {{ $key === 'logo_path' ? 'text-zinc-500' : 'text-zinc-400' }}">Not supplied yet —<br>placeholder shown in the game</span>
+                                        <span class="text-center text-xs {{ $key === 'logo_path' ? 'text-zinc-500' : 'text-zinc-400' }}">Not supplied yet —<br>{{ $key === 'game_base_path' ? 'drawn base shown in the game' : 'placeholder shown in the game' }}</span>
                                     @endif
                                 </div>
-                                <input type="file" name="files[{{ $key }}]" accept="{{ $key === 'key_visual_path' ? 'image/*' : 'image/svg+xml,image/png,image/webp' }}"
+                                <input type="file" name="files[{{ $key }}]" accept="{{ match ($key) { 'key_visual_path' => 'image/*', 'game_base_path' => 'image/png,image/webp,image/jpeg', default => 'image/svg+xml,image/png,image/webp' } }}"
                                        class="block w-full text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-white">
                                 <p class="admin-help">{{ $fileHelp[$key] ?? '' }} Max 4 MB.</p>
                                 @if (filled($f['value']))

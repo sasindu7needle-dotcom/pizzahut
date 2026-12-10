@@ -29,7 +29,9 @@
                 <div class="pointer-events-none absolute bottom-[3%] left-1/2 w-[min(46vw,40vh)] -translate-x-1/2 lg:w-[min(34vw,46vh)]">
                     <div class="absolute inset-[-8%] rounded-full bg-[radial-gradient(circle_at_40%_35%,#a8713f,#6b4220_70%,#4a2c14)] shadow-[0_30px_60px_rgb(0_0_0/.6)]" aria-hidden="true"></div>
                     <div data-pizza class="relative aspect-square">
-                        <x-pizza-render :pizza="$pizza" :toppings="false" class="absolute inset-0 h-full w-full" />
+                        {{-- Empty pizza: official photo or realistic drawn base (game_base_url()).
+                             An <img>, so its SVG filters are rasterised once, not every shake frame. --}}
+                        <img src="{{ game_base_url() }}" alt="" draggable="false" class="absolute inset-0 h-full w-full rounded-full object-cover">
                         <div data-pizza-toppings class="absolute inset-0"></div>
                     </div>
                 </div>

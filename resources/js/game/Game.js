@@ -267,9 +267,9 @@ export class Game {
         }
     }
 
-    /** Curved flight from the tap point onto a free spot on the pizza. */
+    /** Curved flight from the tap point onto a reserved neat spot on the pizza. */
     flyToPizza(item) {
-        const spot = this.pizza.pickSpot();
+        const spot = this.pizza.pickSpot(item.ingredient);
         const from = { x: item.x, y: item.y };
         const ctrl = { x: (from.x + spot.stageX) / 2 + (Math.random() - 0.5) * 200, y: Math.min(from.y, spot.stageY) - 160 * Math.max(this.scale, 0.6) };
         const endScale = (this.pizza.toppingPx * spot.scale) / item.size;

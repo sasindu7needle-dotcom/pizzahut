@@ -47,6 +47,9 @@ return [
         'roof_icon' => 'assets/brand/pizzahut-roof-icon.svg',
         'favicon' => 'assets/brand/favicon.png',
         'key_visual' => 'assets/brand/key-visual.jpg',
+        // Empty pizza (crust + sauce, top-down, transparent PNG) under the
+        // falling toppings. Missing -> realistic drawn base is used instead.
+        'game_base' => 'assets/pizzas/game-base.png',
         'og_image' => 'assets/brand/og-image.jpg',
     ],
 

@@ -45,6 +45,7 @@ Route::get('/kiosk/reset', [KioskController::class, 'reset'])->name('kiosk.reset
 Route::middleware('game.owner')->group(function () {
     Route::get('/prepare/{session}', [GameFlowController::class, 'prepare'])->name('prepare');
     Route::get('/play/{session}', [GameFlowController::class, 'play'])->name('play');
+    Route::get('/game-over/{session}', [GameFlowController::class, 'over'])->name('game-over');
     Route::get('/receipt/{session}', [GameFlowController::class, 'receipt'])->name('receipt');
     Route::post('/bake/{session}', [GameFlowController::class, 'startBake'])->name('bake.start');
     Route::get('/bake/{session}', [GameFlowController::class, 'bake'])->name('bake');

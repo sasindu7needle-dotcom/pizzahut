@@ -13,14 +13,11 @@ export class Item {
         this.el.dataset.index = String(index);
         this.el.setAttribute('aria-hidden', 'true');
 
-        this.trail = document.createElement('span');
-        this.trail.className = 'game-item-trail';
-
         this.img = document.createElement('img');
         this.img.draggable = false;
         this.img.alt = '';
 
-        this.el.append(this.trail, this.img);
+        this.el.append(this.img);
         layer.appendChild(this.el);
 
         this.active = false;
@@ -58,7 +55,6 @@ export class Item {
         if (this.img.getAttribute('src') !== ingredient.icon) this.img.src = ingredient.icon;
         this.el.style.width = `${size}px`;
         this.el.style.height = `${size}px`;
-        this.el.style.setProperty('--trail', `${Math.min(1, speed / 500)}`);
         this.el.classList.remove('is-hit', 'is-wrong', 'is-grabbed');
         this.el.style.opacity = '1';
         this.el.style.visibility = 'visible';

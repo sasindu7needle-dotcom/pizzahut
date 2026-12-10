@@ -37,12 +37,31 @@ if (! function_exists('media_url')) {
     }
 }
 
+if (! function_exists('game_base_url')) {
+    /**
+     * The empty pizza (crust + sauce) the player builds on: the official
+     * photo when supplied (brand_asset 'game_base'), else the realistic
+     * drawn base as a data URI. Used by the game board and every screen
+     * that shows the built pizza, so they all match.
+     */
+    function game_base_url(): string
+    {
+        if ($photo = brand_asset('game_base')) {
+            return $photo;
+        }
+
+        static $drawn = null;
+
+        return $drawn ??= 'data:image/svg+xml;base64,'.base64_encode(view('components.pizza-base-real')->render());
+    }
+}
+
 if (! function_exists('brand_asset')) {
     /**
      * URL of an official brand asset, or null when it has not been supplied
      * yet (callers then render a labelled placeholder — never a fake logo).
      *
-     * @param  string  $key  logo | logo_white | roof_icon | favicon | key_visual | og_image
+     * @param  string  $key  logo | logo_white | roof_icon | favicon | key_visual | og_image | game_base
      */
     function brand_asset(string $key): ?string
     {
@@ -51,6 +70,7 @@ if (! function_exists('brand_asset')) {
             'logo' => setting('logo_path'),
             'logo_white' => setting('logo_white_path'),
             'key_visual' => setting('key_visual_path'),
+            'game_base' => setting('game_base_path'),
             default => null,
         };
 

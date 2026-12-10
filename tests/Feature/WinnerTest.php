@@ -36,6 +36,12 @@ class WinnerTest extends TestCase
             'events' => [['t' => 1000, 'ingredient_id' => $tomato, 'result' => 'caught']],
         ])->assertOk();
 
+        $this->session->refresh();
+    }
+
+    /** Winners (and everyone when the feature is off) continue to the oven. */
+    private function bake(): void
+    {
         $this->post(route('bake.start', $this->session));
         $this->session->refresh();
     }
@@ -60,6 +66,7 @@ class WinnerTest extends TestCase
     public function test_bake_shows_win_and_extra_slice_for_winner(): void
     {
         $this->cutoff(0);
+        $this->bake();
 
         $this->get(route('bake', $this->session))
             ->assertOk()
@@ -73,22 +80,56 @@ class WinnerTest extends TestCase
             ->assertSee('+ 1 extra pizza slice');
     }
 
-    public function test_below_cutoff_shows_no_win(): void
+    public function test_below_cutoff_ends_on_game_over_screen(): void
     {
         $this->cutoff($this->session->score + 50);
 
-        $this->get(route('bake', $this->session))->assertOk()->assertDontSee('YOU WIN!');
-        $this->get(route('result', $this->session))
+        $this->get(route('game-over', $this->session))
             ->assertOk()
-            ->assertDontSee('+ 1 extra pizza slice')
-            ->assertSee('Only 50 more points next time.');
+            ->assertSee('Nice try')
+            ->assertSee('Play again')
+            ->assertDontSee('YOU WIN!');
+
+        // Receipt, oven and result are skipped for a round below the cut-off.
+        $this->get(route('receipt', $this->session))->assertRedirect(route('game-over', $this->session));
+        $this->get(route('bake', $this->session))->assertRedirect(route('game-over', $this->session));
+        $this->get(route('result', $this->session))->assertRedirect(route('game-over', $this->session));
+    }
+
+    public function test_finish_sends_a_low_score_straight_to_game_over(): void
+    {
+        $this->cutoff(1000);
+
+        $pizza = Pizza::where('slug', 'margherita')->firstOrFail();
+        $this->post(route('play-again', $this->session))->assertRedirect(route('choose'));
+        $this->post('/choose', ['pizza_id' => $pizza->id]);
+        $next = GameSession::latest('id')->firstOrFail();
+
+        $this->postJson(route('api.game.start', $next))->assertOk();
+        $this->travel(60)->seconds();
+        $this->postJson(route('api.game.finish', $next), ['events' => []])
+            ->assertOk()
+            ->assertJsonPath('redirect', route('game-over', $next));
+
+        $this->post(route('bake.start', $next))->assertRedirect(route('game-over', $next));
+    }
+
+    public function test_winner_is_sent_away_from_game_over(): void
+    {
+        $this->cutoff(0);
+        $this->bake();
+
+        $this->get(route('game-over', $this->session))->assertRedirect(route('result', $this->session));
     }
 
     public function test_feature_can_be_switched_off(): void
     {
         $this->cutoff(0, enabled: false);
+        $this->bake();
 
         $this->assertFalse($this->session->isWinner());
         $this->get(route('bake', $this->session))->assertOk()->assertDontSee('YOU WIN!');
+        $this->get(route('result', $this->session))->assertOk();
+        $this->get(route('game-over', $this->session))->assertRedirect(route('result', $this->session));
     }
 }

@@ -28,6 +28,10 @@ class ResultController extends Controller
             return redirect()->route('landing');
         }
 
+        if ($session->endsWithoutWin()) {
+            return redirect()->route('game-over', $session);
+        }
+
         $session->load('pizza.ingredients', 'player');
         $period = $session->finishedToday() ? LeaderboardService::TODAY : LeaderboardService::ALL;
         $claim = $this->vouchers->claim($session);
@@ -59,7 +63,9 @@ class ResultController extends Controller
         $session->loadMissing('player');
 
         if ($reason = $this->sessions->playBlockedReason($session->player->mobile)) {
-            return redirect()->route('result', $session)->with('flash', $reason);
+            $back = $session->endsWithoutWin() ? 'game-over' : 'result';
+
+            return redirect()->route($back, $session)->with('flash', $reason);
         }
 
         $this->sessions->openSession($session->player, $request);

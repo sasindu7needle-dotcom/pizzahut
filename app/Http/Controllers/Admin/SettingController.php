@@ -78,7 +78,11 @@ class SettingController extends Controller
 
             if ($type === 'file') {
                 $rules["files.$key"] = ['nullable', 'file', 'max:4096',
-                    $key === 'key_visual_path' ? 'mimes:jpg,jpeg,png,webp,svg' : 'mimes:svg,png,webp'];
+                    match ($key) {
+                        'key_visual_path' => 'mimes:jpg,jpeg,png,webp,svg',
+                        'game_base_path' => 'mimes:png,webp,jpg,jpeg',
+                        default => 'mimes:svg,png,webp',
+                    }];
                 $rules["remove.$key"] = ['boolean'];
             }
         }

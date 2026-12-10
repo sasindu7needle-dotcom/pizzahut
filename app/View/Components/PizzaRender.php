@@ -19,7 +19,8 @@ use Illuminate\View\View;
  *   <x-pizza-render :pizza="$pizza" class="w-64" />
  *   <x-pizza-render :pizza="$pizza" :toppings="false" />   (bare sauce base)
  *   <x-pizza-render :pizza="$pizza" :layout="$session->pizza_layout" baked />
- *       (exactly what the player built — positions saved by the game)
+ *       (exactly what the player built — positions saved by the game, on the
+ *        same realistic empty base as the game board; :real-base="false" to opt out)
  */
 class PizzaRender extends Component
 {
@@ -29,6 +30,9 @@ class PizzaRender extends Component
     public string $uid;
 
     public string $swirl;
+
+    /** Empty-pizza image (photo or drawn) used when $realBase is on. */
+    public string $baseHref = '';
 
     /** @var array<int, array{x: float, y: float, rx: float, ry: float, rot: int}> */
     public array $cheese = [];
@@ -49,8 +53,16 @@ class PizzaRender extends Component
         public int $maxToppings = 18,
         public ?array $layout = null,
         public bool $realistic = false,
+        public ?bool $realBase = null,
     ) {
+        // A pizza the player built (layout given) sits on the same empty
+        // base as the game board, unless explicitly turned off.
+        $this->realBase ??= $layout !== null;
+
         $this->uid = 'pz'.Str::random(6);
+        if ($this->realBase && ! $realistic) {
+            $this->baseHref = game_base_url();
+        }
         $this->swirl = $this->buildSwirl();
         $this->cheese = $this->buildCheese();
         $this->bubbles = $this->buildBubbles();

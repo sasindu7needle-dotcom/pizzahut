@@ -28,9 +28,10 @@
     <div class="flex min-h-full">
         {{-- Sidebar --}}
         <aside class="admin-sidebar" :class="nav && 'is-open'">
-            <div class="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-                <x-brand-logo variant="white" :height="36" />
-                <span class="font-display text-xl leading-none tracking-wider text-white">Digital<br><span class="text-brand-red">Game</span></span>
+            {{-- Stacked so a wide official logo never pushes the title out of the 16rem sidebar --}}
+            <div class="flex min-w-0 shrink-0 flex-col items-start gap-1.5 overflow-hidden border-b border-white/10 px-5 py-4">
+                <x-brand-logo variant="white" :height="32" />
+                <span class="font-display text-lg leading-none tracking-wider text-white">Digital <span class="text-brand-red">Game</span></span>
             </div>
 
             <nav class="flex-1 space-y-1 p-3" aria-label="Admin">

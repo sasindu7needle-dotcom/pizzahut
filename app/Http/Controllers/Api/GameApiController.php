@@ -31,7 +31,10 @@ class GameApiController extends Controller
             'best_combo' => $session->best_combo,
             'accuracy' => (float) $session->accuracy,
             'bonus' => $session->bonus_awarded,
-            'redirect' => route('receipt', $session),
+            // Below the win cut-off: straight to the short end screen.
+            'redirect' => $session->endsWithoutWin()
+                ? route('game-over', $session)
+                : route('receipt', $session),
         ]);
     }
 }

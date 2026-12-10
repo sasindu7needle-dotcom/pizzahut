@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\GameSession;
 use App\Models\Ingredient;
 use App\Services\GameRoundService;
+use App\Services\GameSessionService;
 use App\Services\ReceiptBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
  * Screens that belong to one game session (prepare -> play -> receipt ->
- * bake -> result). Ownership is enforced by the game.owner middleware.
+ * bake -> result, or play -> game-over below the win cut-off). Ownership is enforced by the game.owner middleware.
  */
 class GameFlowController extends Controller
 {
@@ -75,10 +76,31 @@ class GameFlowController extends Controller
         return $files;
     }
 
+    /**
+     * End of the flow for a round below the win cut-off: score + play again.
+     * No receipt, oven or result screen for these players.
+     */
+    public function over(GameSession $session, GameSessionService $sessions): View|RedirectResponse
+    {
+        if (! $session->endsWithoutWin()) {
+            return $session->isCompleted()
+                ? redirect()->route($session->status === GameSession::STATUS_BAKED ? 'result' : 'receipt', $session)
+                : $this->resume($session);
+        }
+
+        $session->load('pizza.ingredients', 'player');
+
+        return view('pages.game-over', [
+            'session' => $session,
+            'winThreshold' => (int) setting('win_threshold'),
+            'canReplay' => $sessions->playBlockedReason($session->player->mobile) === null,
+        ]);
+    }
+
     /** Printed-style order receipt + the raw pizza exactly as built. */
     public function receipt(GameSession $session, ReceiptBuilder $receipts): View|RedirectResponse
     {
-        if (! $session->isCompleted()) {
+        if (! $session->isCompleted() || $session->endsWithoutWin()) {
             return $this->resume($session);
         }
 
@@ -94,7 +116,7 @@ class GameFlowController extends Controller
     /** "Bake my pizza" — marks the order baked, then plays the oven. */
     public function startBake(GameSession $session): RedirectResponse
     {
-        if (! $session->isCompleted()) {
+        if (! $session->isCompleted() || $session->endsWithoutWin()) {
             return $this->resume($session);
         }
 
@@ -108,7 +130,7 @@ class GameFlowController extends Controller
     /** Oven cinematic (GSAP). Replays on reload; ends on the result screen. */
     public function bake(GameSession $session): View|RedirectResponse
     {
-        if ($session->status !== GameSession::STATUS_BAKED) {
+        if ($session->status !== GameSession::STATUS_BAKED || $session->endsWithoutWin()) {
             return $this->resume($session);
         }
 
@@ -128,6 +150,10 @@ class GameFlowController extends Controller
     /** Send a player who reloads/backs into an old step to the right screen. */
     private function resume(GameSession $session): RedirectResponse
     {
+        if ($session->endsWithoutWin()) {
+            return redirect()->route('game-over', $session);
+        }
+
         return match ($session->status) {
             GameSession::STATUS_FINISHED => redirect()->route('receipt', $session),
             GameSession::STATUS_BAKED => redirect()->route('result', $session),

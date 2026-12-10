@@ -27,6 +27,30 @@
         </radialGradient>
     </defs>
 
+    @if ($baseHref)
+    {{-- Same empty pizza as the game board (photo or realistic drawn base) --}}
+    <clipPath id="{{ $uid }}-base"><circle cx="100" cy="100" r="98"/></clipPath>
+    <image href="{{ $baseHref }}" x="0" y="0" width="200" height="200" preserveAspectRatio="xMidYMid slice" clip-path="url(#{{ $uid }}-base)"/>
+    @if ($baked)
+        {{-- Oven: melted cheese, golden bubbles and a toasted crust over the base --}}
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#6B3410" stroke-opacity=".35" stroke-width="8"/>
+        <filter id="{{ $uid }}-melt" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="21" result="warp"/>
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="10" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+            <feGaussianBlur in="shape" stdDeviation="1.6"/>
+        </filter>
+        <g fill="#F8CF6A" opacity=".62" filter="url(#{{ $uid }}-melt)">
+            @foreach ($cheese as $c)
+                <ellipse cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" rx="{{ $c['rx'] }}" ry="{{ $c['ry'] }}" transform="rotate({{ $c['rot'] }} {{ $c['x'] }} {{ $c['y'] }})"/>
+            @endforeach
+        </g>
+        <g opacity=".6">
+            @foreach ($bubbles as $b)
+                <circle cx="{{ $b['x'] }}" cy="{{ $b['y'] }}" r="{{ $b['r'] }}" fill="url(#{{ $uid }}-bubble)"/>
+            @endforeach
+        </g>
+    @endif
+    @else
     {{-- Crust --}}
     <circle cx="100" cy="102" r="97" fill="#000" opacity=".35"/>
     <circle cx="100" cy="100" r="96" fill="url(#{{ $uid }}-crust)"/>
@@ -63,6 +87,7 @@
             <ellipse cx="88" cy="186" rx="4.2" ry="2.2" transform="rotate(5 88 186)"/>
             <ellipse cx="38" cy="150" rx="3.2" ry="1.9" transform="rotate(130 38 150)"/>
         </g>
+    @endif
     @endif
 
     {{-- Toppings --}}
