@@ -48,6 +48,13 @@ return [
         'leaderboard_refresh' => [15, 'int', 'players', 'Big-screen leaderboard refresh (seconds)'],
         'result_qr_enabled' => [true, 'bool', 'players', 'Show a QR code to the public result page'],
 
+        // --- Winner (score cut-off) --------------------------------------
+        // A completed round with score >= win_threshold is a WIN: the oven
+        // reveal and the result screen show "YOU WIN!" plus the reward.
+        'win_enabled' => [true, 'bool', 'winner', 'Show WIN + reward for scores at/above the cut-off'],
+        'win_threshold' => [200, 'int', 'winner', 'Winning score cut-off (minimum points)'],
+        'win_reward' => ['1 extra pizza slice', 'string', 'winner', 'Winner reward text'],
+
         // --- Rewards -----------------------------------------------------
         'vouchers_enabled' => [false, 'bool', 'rewards', 'Give voucher codes'],
         'voucher_threshold' => [300, 'int', 'rewards', 'Minimum score for a voucher'],

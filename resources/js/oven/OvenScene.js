@@ -14,6 +14,7 @@ import { confetti } from '../core/confetti';
  *   ding     DING!, door swings open
  *   reveal   peel pulls the baked pizza out to the centre, steam, confetti,
  *            "YOUR … IS READY!" — then auto-continue (or tap) to the result
+ *   win      (score >= win cut-off only) "YOU WIN!" stamp + extra-slice card
  *
  * Stage maths: the stage is 1000×1100 units; the peel is 420 units square
  * centred at (500, 880). GSAP xPercent/yPercent are relative to the peel's
@@ -38,6 +39,8 @@ export class OvenScene {
         this.reduced = !!window.PH?.reducedMotion;
         this.audio = new GameAudio(options.sounds ?? {});
         this.done = false;
+        // score >= admin win cut-off (decided server-side)
+        this.winner = !!options.winner && !!root.querySelector('[data-win]');
 
         const $ = (sel) => root.querySelector(sel);
         this.el = {
@@ -61,6 +64,10 @@ export class OvenScene {
             ding: $('[data-ding]'),
             ready: $('[data-ready]'),
             cont: $('[data-continue]'),
+            win: $('[data-win]'),
+            winTitle: $('[data-win-title]'),
+            winReward: $('[data-win-reward]'),
+            winSlice: $('[data-win-slice]'),
             skip: $('[data-skip]'),
         };
 
@@ -182,8 +189,11 @@ export class OvenScene {
             .to(e.steam, { autoAlpha: 1, duration: 0.6 }, 'landed')
             .call(() => this.celebrate(), null, 'landed')
             .fromTo(e.ready, { autoAlpha: 0, y: -40, scale: 0.7 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 'landed+=0.1')
-            .to(e.cont, { autoAlpha: 1, duration: 0.4 }, 'landed+=0.8')
-            .call(() => this.awaitContinue(3), null, 'landed+=0.2');
+            .to(e.cont, { autoAlpha: 1, duration: 0.4 }, this.winner ? 'landed+=2.4' : 'landed+=0.8')
+            // winners: don't let an early tap skip the WIN reveal
+            .call(() => this.awaitContinue(this.winner ? 6 : 3), null, this.winner ? 'landed+=1.8' : 'landed+=0.2');
+
+        if (this.winner) this.addWinReveal(tl, 'landed+=0.9');
 
         return tl;
     }
@@ -207,8 +217,8 @@ export class OvenScene {
             .to(e.raw, { opacity: 0, duration: 0.6 }, '<')
             .to(e.panel, { autoAlpha: 0, duration: 0.2 })
             .to(e.steam, { autoAlpha: 1, duration: 0.3 }, '<')
-            .to([e.ready, e.cont], { autoAlpha: 1, duration: 0.3 })
-            .call(() => this.awaitContinue(3));
+            .to([e.ready, e.cont, e.win].filter(Boolean), { autoAlpha: 1, duration: 0.3 })
+            .call(() => this.awaitContinue(this.winner ? 7 : 3));
     }
 
     swapStatus(text) {
@@ -231,6 +241,27 @@ export class OvenScene {
 
         // the finished pizza turns slowly on the peel
         gsap.to([this.el.raw, this.el.baked], { rotation: '+=360', duration: 40, ease: 'none', repeat: -1 });
+    }
+
+    /** "YOU WIN!" stamp + extra-slice reward card, after the pizza lands. */
+    addWinReveal(tl, at) {
+        const e = this.el;
+        tl.set(e.win, { autoAlpha: 1 }, at)
+            .call(() => {
+                this.audio.play('cheer');
+                confetti({ x: 0.5, y: 0.25, count: 220, spread: 1 });
+            }, null, at)
+            .fromTo(e.winTitle,
+                { autoAlpha: 0, scale: 2.6, rotate: -14 },
+                { autoAlpha: 1, scale: 1, rotate: -6, duration: 0.55, ease: 'back.out(2.2)' }, at)
+            .fromTo(e.winReward,
+                { autoAlpha: 0, y: 60, scale: 0.8 },
+                { autoAlpha: 1, y: 0, scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.6)' }, `${at}+=0.45`)
+            .fromTo(e.winSlice,
+                { rotate: -40, scale: 0.4 },
+                { rotate: 8, scale: 1, duration: 0.7, ease: 'back.out(3)' }, `${at}+=0.55`)
+            // gentle pulse runs outside the timeline so the timeline stays finite
+            .call(() => gsap.to(e.winTitle, { scale: 1.06, duration: 0.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }), null, `${at}+=0.6`);
     }
 
     /** After the reveal: tap anywhere, or wait `seconds`, to see the result. */

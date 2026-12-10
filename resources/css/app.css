@@ -799,6 +799,23 @@ body:has([data-game]) .ph-bokeh { animation-play-state: paused; }
     text-shadow: 0 6px 0 rgb(var(--brand-red)), 0 0 40px rgb(255 180 40 / .8);
 }
 
+/* Winner reveal (score >= win cut-off): stamp over the pizza + reward card */
+.win-reveal {
+    @apply absolute inset-x-0 bottom-[11%] z-40 flex flex-col items-center gap-3 px-4 opacity-0 lg:bottom-[12%];
+    visibility: hidden;
+}
+.win-title {
+    @apply font-display text-7xl leading-none tracking-widest text-brand-gold sm:text-8xl lg:text-[9rem];
+    text-shadow: 0 6px 0 rgb(var(--brand-red)), 0 0 50px rgb(255 190 40 / .9);
+    -webkit-text-stroke: 4px rgb(var(--brand-black));
+    paint-order: stroke fill;
+}
+.win-reward {
+    @apply flex items-center gap-4 rounded-3xl bg-brand-gold px-5 py-3 text-brand-black lg:px-8 lg:py-4;
+    box-shadow: inset 0 0 0 3px rgb(0 0 0 / .15), 0 0 50px rgb(var(--brand-gold) / .5);
+}
+.pizza-slice { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .35)); overflow: visible; }
+
 /* ------------------------------------------------------------------ */
 /*  Result & leaderboard                                               */
 /* ------------------------------------------------------------------ */

@@ -15,6 +15,7 @@
         'pizzaName' => $pizza->name,
         'sounds' => $sounds,
         'messages' => ['Melting the cheese…', 'Crisping the crust…', 'Almost ready…'],
+        'winner' => $isWinner,
     ];
     $layout = $session->pizza_layout ?? [];
 @endphp
@@ -199,6 +200,21 @@
         <div data-ready class="pointer-events-none absolute inset-x-0 top-16 z-40 lg:top-[4%] flex flex-col items-center gap-3 px-4 text-center opacity-0">
             <h2 class="brush-banner text-3xl sm:text-5xl lg:text-6xl">Your {{ $pizza->name }} is ready!</h2>
         </div>
+
+        @if ($isWinner)
+            {{-- Winner reveal: score >= win_threshold (shown after the pizza lands) --}}
+            <div data-win class="win-reveal pointer-events-none" role="status">
+                <p data-win-title class="win-title">YOU WIN!</p>
+                <div data-win-reward class="win-reward">
+                    <x-pizza-slice data-win-slice class="w-16 shrink-0 lg:w-24" />
+                    <div class="text-left">
+                        <p class="text-xs font-bold uppercase tracking-[.25em] text-brand-black/60 lg:text-sm">Winner's reward</p>
+                        <p class="font-display text-2xl leading-tight tracking-wide text-brand-red lg:text-4xl">+ {{ $winReward }}</p>
+                        <p class="text-sm font-semibold text-brand-black/70 lg:text-base">Show your result to our staff to collect it!</p>
+                    </div>
+                </div>
+            </div>
+        @endif
         <p data-continue class="pointer-events-none absolute inset-x-0 bottom-[4%] z-40 text-center text-lg font-semibold text-brand-white/80 opacity-0 lg:text-2xl">
             Tap anywhere to see your score
         </p>

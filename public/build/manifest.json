@@ -52,7 +52,7 @@
     "src": "node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-dk2zOh4R.css",
+    "file": "assets/app-7L8z6NZA.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -70,7 +70,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CqLdJNgp.js",
+    "file": "assets/app-DnfaWgoq.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

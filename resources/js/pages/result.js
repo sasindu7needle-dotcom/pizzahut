@@ -14,6 +14,7 @@ export function initResult() {
     const scoreEl = root.querySelector('[data-score]');
     const stars = root.querySelectorAll('[data-star]');
     const voucher = root.querySelector('[data-voucher]');
+    const winCard = root.querySelector('[data-win-card]');
     const celebrate = root.dataset.celebrate === '1';
     const target = Number(scoreEl?.dataset.score ?? 0);
 
@@ -46,6 +47,10 @@ export function initResult() {
 
     if (voucher) {
         tl.fromTo(voucher, { scale: 0.8, rotate: -4 }, { scale: 1, rotate: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' }, '>-0.1');
+    }
+
+    if (winCard) {
+        tl.fromTo(winCard, { scale: 0.7, rotate: 4 }, { scale: 1, rotate: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }, '>-0.1');
     }
 
     if (celebrate) {

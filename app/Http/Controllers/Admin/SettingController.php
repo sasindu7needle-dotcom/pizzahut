@@ -22,6 +22,7 @@ class SettingController extends Controller
         'scoring' => 'Scoring',
         'spawning' => 'Difficulty & spawning',
         'players' => 'Players & kiosk',
+        'winner' => 'Winner & extra slice',
         'rewards' => 'Vouchers',
         'brand' => 'Pizza Hut brand',
     ];
@@ -35,7 +36,7 @@ class SettingController extends Controller
         'spawn_max_ms' => [150, 5000], 'correct_ratio' => [10, 100], 'final_phase_seconds' => [0, 120],
         'final_phase_correct_ratio' => [10, 100], 'fall_speed_min' => [50, 2000], 'fall_speed_max' => [50, 3000],
         'max_plays_per_day' => [0, 100], 'leaderboard_size' => [3, 50], 'leaderboard_refresh' => [5, 300],
-        'voucher_threshold' => [0, 100000],
+        'voucher_threshold' => [0, 100000], 'win_threshold' => [0, 100000],
     ];
 
     public function __construct(private SettingsService $settings) {}

@@ -120,6 +120,8 @@ class GameFlowController extends Controller
             'bakeSeconds' => max(2, (int) setting('bake_seconds')),
             'sounds' => $this->soundFiles(),
             'canSkip' => (bool) (request()->user()?->isAdmin() || config('app.debug')),
+            'isWinner' => $session->isWinner(),
+            'winReward' => (string) setting('win_reward'),
         ]);
     }
 

@@ -144,4 +144,15 @@ class GameSession extends Model
     {
         return in_array($this->status, [self::STATUS_FINISHED, self::STATUS_BAKED], true);
     }
+
+    /**
+     * WIN = winner feature on, round completed, score at/above the admin
+     * cut-off (setting win_threshold). Winners get the win_reward (extra slice).
+     */
+    public function isWinner(): bool
+    {
+        return (bool) setting('win_enabled')
+            && $this->isCompleted()
+            && (int) $this->score >= (int) setting('win_threshold');
+    }
 }

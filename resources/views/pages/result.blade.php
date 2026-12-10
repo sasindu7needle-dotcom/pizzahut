@@ -10,12 +10,14 @@
 
 <x-game-layout title="Your score" body-class="page-result">
     <section data-result
-             data-celebrate="{{ ($rank && $rank <= 3) || $voucherStatus === 'new' ? '1' : '0' }}"
+             data-celebrate="{{ $isWinner || ($rank && $rank <= 3) || $voucherStatus === 'new' ? '1' : '0' }}"
              class="mx-auto grid w-full max-w-[1700px] flex-1 grid-cols-1 items-center gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-4">
 
         {{-- ===================== Score ===================== --}}
         <div class="flex flex-col items-center gap-4 text-center">
-            <span class="brush-banner text-2xl lg:text-3xl" data-animate>Great job, {{ $session->player->display_name }}!</span>
+            <span class="brush-banner text-2xl lg:text-3xl" data-animate>
+                {{ $isWinner ? 'You win' : 'Great job' }}, {{ $session->player->display_name }}!
+            </span>
 
             <div class="relative mt-14 lg:mt-12" data-animate>
                 <x-pizza-render :pizza="$session->pizza" :layout="$session->pizza_layout ?? []"
@@ -45,6 +47,22 @@
                     <div class="stat-chip !border-brand-gold/60"><dt>Recipe bonus</dt><dd>✓</dd></div>
                 @endif
             </dl>
+
+            @if ($isWinner)
+                <div class="win-reward" data-animate data-win-card>
+                    <x-pizza-slice class="w-14 shrink-0 lg:w-20" />
+                    <div class="text-left">
+                        <p class="text-xs font-bold uppercase tracking-[.25em] text-brand-black/60">Winner! You scored {{ $winThreshold }}+</p>
+                        <p class="font-display text-2xl leading-tight tracking-wide text-brand-red lg:text-3xl">+ {{ $winReward }}</p>
+                        <p class="text-sm font-semibold text-brand-black/70">Show this screen to our staff to collect it.</p>
+                    </div>
+                </div>
+            @elseif ($winEnabled)
+                <p class="text-base font-semibold text-brand-white/75 lg:text-lg" data-animate>
+                    Score <span class="text-brand-gold">{{ $winThreshold }}+</span> to win {{ $winReward }}!
+                    Only {{ max(0, $winThreshold - $session->score) }} more points next time.
+                </p>
+            @endif
 
             <div class="mt-2 flex flex-wrap items-center justify-center gap-3" data-animate>
                 @if ($canReplay)

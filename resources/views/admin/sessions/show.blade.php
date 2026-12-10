@@ -38,6 +38,11 @@
             <h2 class="admin-card-title">Score (server-calculated)</h2>
             @if ($session->isCompleted())
                 <p class="text-5xl font-semibold tabular-nums text-white">{{ $session->score }}</p>
+                @if ($session->isWinner())
+                    <p class="mt-2 inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-sm font-semibold text-amber-300">
+                        🏆 Winner — {{ setting('win_reward') }} (cut-off {{ setting('win_threshold') }})
+                    </p>
+                @endif
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div><dt class="text-zinc-400">Correct</dt><dd class="text-lg text-white">{{ $session->correct_count }}</dd></div>
                     <div><dt class="text-zinc-400">Wrong</dt><dd class="text-lg text-white">{{ $session->wrong_count }}</dd></div>
