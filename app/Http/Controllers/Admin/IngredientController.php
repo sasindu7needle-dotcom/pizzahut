@@ -93,7 +93,7 @@ class IngredientController extends Controller
 
         if ($request->hasFile('icon')) {
             Uploads::delete($ingredient->icon_path);
-            $ingredient->icon_path = Uploads::store($request->file('icon'), 'ingredients');
+            $ingredient->icon_path = Uploads::store($request->file('icon'), 'ingredients', 320);
         }
 
         $ingredient->save();

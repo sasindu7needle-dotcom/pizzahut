@@ -343,15 +343,15 @@ body:has([data-game]) .ph-bokeh { animation-play-state: paused; }
 }
 
 .game-item.is-hit img {
-    filter: drop-shadow(0 0 10px #5BE36B) drop-shadow(0 0 22px #5BE36B);
+    filter: drop-shadow(0 0 12px #5BE36B);
 }
 
 .game-item.is-wrong img {
-    filter: drop-shadow(0 0 10px #ff3b3b) drop-shadow(0 0 22px #ff3b3b) saturate(.6);
+    filter: drop-shadow(0 0 12px #ff3b3b);
 }
 
 .game-item.is-grabbed img {
-    filter: drop-shadow(0 18px 18px rgb(0 0 0 / .55)) drop-shadow(0 0 14px rgb(var(--brand-gold)));
+    filter: drop-shadow(0 0 14px rgb(var(--brand-gold)));
 }
 
 .pizza-topping {

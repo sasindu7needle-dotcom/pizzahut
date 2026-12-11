@@ -56,6 +56,10 @@ export class Game {
             shakeTarget: root.querySelector('[data-shake]'),
         });
 
+        // Fetch + decode every icon now, so the first appearance of a large
+        // admin-uploaded PNG never stalls a frame mid-round.
+        this.iconsReady = this.preloadIcons(preview);
+
         this.loop = this.loop.bind(this);
         this.bindInput();
         this.bindLifecycle();
@@ -146,8 +150,22 @@ export class Game {
     // ------------------------------------------------------------------
     // Round lifecycle
     // ------------------------------------------------------------------
+    preloadIcons(cfg) {
+        const urls = new Set([...(cfg?.recipe ?? []), ...(cfg?.distractors ?? [])].map((i) => i.icon).filter(Boolean));
+        // Keep references so the decoded bitmaps stay in memory.
+        this.iconCache = [...urls].map((src) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = src;
+            return img;
+        });
+        return Promise.all(this.iconCache.map((img) => img.decode().catch(() => {})));
+    }
+
     async start() {
         this.showOverlay('ready');
+        // Before the server clock starts; capped so a slow network never blocks play.
+        await Promise.race([this.iconsReady, new Promise((r) => setTimeout(r, 4000))]);
         try {
             const { data } = await window.axios.post(this.startUrl);
             this.config = data.config;
@@ -228,10 +246,7 @@ export class Game {
 
     missed(item) {
         const res = this.record(item, 'missed');
-        if (res.delta < 0) {
-            this.effects.floatText(item.x, this.h - 60, `${res.delta}`, 'bad');
-            this.hud.setScore(this.scorer.score);
-        }
+        if (res.delta < 0) this.hud.setScore(this.scorer.score);
         item.release();
     }
 
@@ -244,7 +259,6 @@ export class Game {
             this.audio.play('pop');
             item.el.classList.add('is-hit');
             this.effects.burst(x, y, item.ingredient.color, 14);
-            this.effects.floatText(x, y - item.size * 0.4, `+${res.delta}`, res.multiplier > 1 ? 'combo' : 'good');
             this.hud.setScore(this.scorer.score);
             this.hud.setCounter(item.ingredient.id, this.scorer.collected.get(item.ingredient.id));
 
@@ -258,7 +272,7 @@ export class Game {
             item.el.classList.add('is-wrong');
             this.effects.flash('bad');
             this.effects.shake(12);
-            this.effects.floatText(x, y - item.size * 0.4, res.delta < 0 ? `${res.delta}` : '✕', 'bad');
+            this.effects.floatText(x, y - item.size * 0.4, '✕', 'bad');
             this.effects.burst(x, y, '#E31837', 10, { speed: 260 });
             gsap.to(item.el, {
                 scale: 0.2, autoAlpha: 0, rotate: '+=90', duration: 0.35, ease: 'back.in(2)',
